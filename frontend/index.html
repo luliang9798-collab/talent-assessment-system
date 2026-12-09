@@ -146,6 +146,61 @@
         /* 空状态 */
         .empty-state { text-align: center; padding: 60px 20px; color: #909399; }
         .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+        /* 设置页 */
+        .settings-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 0; border-bottom: 1px solid #f0f0f0;
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-label { font-size: 14px; color: #303133; }
+        .settings-desc { font-size: 12px; color: #909399; margin-top: 4px; }
+        .settings-select {
+            padding: 8px 12px; border: 1px solid #dcdfe6; border-radius: 6px;
+            font-size: 14px; background: white; min-width: 140px;
+        }
+        .mobile-nav { display: none; }
+
+        /* 手机端适配 */
+        @media (max-width: 768px) {
+            .login-card { width: 92%; padding: 28px 20px; }
+            .main-header { padding: 0 12px; height: 52px; }
+            .main-header h1 { font-size: 16px; }
+            .main-body { height: calc(100vh - 52px - 56px); flex-direction: column; }
+            .sidebar {
+                display: none; position: fixed; left: 0; right: 0; bottom: 56px; top: 52px;
+                width: 100%; z-index: 200; border-right: none;
+            }
+            .sidebar.open { display: block; }
+            .content-area { padding: 12px; padding-bottom: 24px; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .stat-card { padding: 16px; }
+            .stat-card .value { font-size: 24px; }
+            .tool-grid { grid-template-columns: 1fr; }
+            .card { padding: 16px; }
+            .dialog-box { width: 94%; padding: 20px; }
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+            .mobile-nav {
+                display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 56px;
+                background: white; border-top: 1px solid #e4e7ed; z-index: 300;
+                justify-content: space-around; align-items: center;
+            }
+            .mobile-nav-item {
+                flex: 1; text-align: center; font-size: 11px; color: #909399;
+                padding: 6px 0; cursor: pointer; line-height: 1.3;
+            }
+            .mobile-nav-item.active { color: #667eea; font-weight: 600; }
+            .mobile-nav-item .icon { display: block; font-size: 18px; margin-bottom: 2px; }
+            .header-menu-btn {
+                display: inline-flex; align-items: center; justify-content: center;
+                width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.4);
+                border-radius: 6px; background: rgba(255,255,255,0.15); color: white;
+                font-size: 18px; cursor: pointer; margin-right: 8px;
+            }
+        }
+        @media (min-width: 769px) {
+            .header-menu-btn { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -175,7 +230,10 @@
     <div v-show="isLoggedIn">
         <!-- 头部 -->
         <div class="main-header">
-            <h1>人才测评系统</h1>
+            <div style="display:flex;align-items:center;">
+                <button class="header-menu-btn" @click="sidebarOpen = !sidebarOpen" aria-label="菜单">☰</button>
+                <h1>人才测评系统</h1>
+            </div>
             <div class="header-right">
                 <span>{{ currentUser.username || 'admin' }}</span>
                 <button class="btn-logout" @click="doLogout">退出登录</button>
@@ -184,26 +242,26 @@
 
         <div class="main-body">
             <!-- 侧边栏 -->
-            <div class="sidebar">
-                <div class="sidebar-item" :class="{active: page === 'dashboard'}" @click="page = 'dashboard'">
+            <div class="sidebar" :class="{ open: sidebarOpen }">
+                <div class="sidebar-item" :class="{active: page === 'dashboard'}" @click="goPage('dashboard')">
                     📊 系统首页
                 </div>
-                <div class="sidebar-item" :class="{active: page === 'tools'}" @click="page = 'tools'">
+                <div class="sidebar-item" :class="{active: page === 'tools'}" @click="goPage('tools')">
                     🔧 测评工具
                 </div>
-                <div class="sidebar-item" :class="{active: page === 'projects'}" @click="page = 'projects'">
+                <div class="sidebar-item" :class="{active: page === 'projects'}" @click="goPage('projects')">
                     📁 测评项目
                 </div>
-                <div class="sidebar-item" :class="{active: page === 'tasks'}" @click="page = 'tasks'">
+                <div class="sidebar-item" :class="{active: page === 'tasks'}" @click="goPage('tasks')">
                     ✅ 测评任务
                 </div>
-                <div class="sidebar-item" :class="{active: page === 'reports'}" @click="page = 'reports'">
+                <div class="sidebar-item" :class="{active: page === 'reports'}" @click="goPage('reports')">
                     📄 测评报告
                 </div>
-                <div class="sidebar-item" :class="{active: page === 'users'}" @click="page = 'users'">
+                <div class="sidebar-item" :class="{active: page === 'users'}" @click="goPage('users')">
                     👥 用户管理
                 </div>
-                <div class="sidebar-item" :class="{active: page === 'competency'}" @click="page = 'competency'">
+                <div class="sidebar-item" :class="{active: page === 'competency'}" @click="goPage('competency')">
                     🎯 胜任力模型
                 </div>
                 <a href="/nine-box-optimized.html" style="text-decoration: none; color: inherit;">
@@ -211,6 +269,9 @@
                         🗺️ 人才九宫格
                     </div>
                 </a>
+                <div class="sidebar-item" :class="{active: page === 'settings'}" @click="goPage('settings')">
+                    ⚙️ 系统设置
+                </div>
             </div>
 
             <!-- 内容区 -->
@@ -520,8 +581,63 @@
                     </div>
                 </div>
 
+                <!-- 系统设置 -->
+                <div class="page-section active" v-if="page === 'settings'">
+                    <div class="card">
+                        <h3>⚙️ 系统设置</h3>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">界面语言</div>
+                                <div class="settings-desc">手机端与网页端统一使用所选语言展示</div>
+                            </div>
+                            <select class="settings-select" v-model="uiLocale" @change="saveLocale">
+                                <option value="zh-CN">简体中文</option>
+                                <option value="en">English</option>
+                            </select>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">当前语言状态</div>
+                                <div class="settings-desc">{{ uiLocale === 'zh-CN' ? '已启用简体中文界面' : 'English interface enabled' }}</div>
+                            </div>
+                            <span class="tag" :class="uiLocale === 'zh-CN' ? 'tag-green' : 'tag-blue'">
+                                {{ uiLocale === 'zh-CN' ? '简体中文' : 'English' }}
+                            </span>
+                        </div>
+                        <div class="settings-row">
+                            <div>
+                                <div class="settings-label">日期与时间格式</div>
+                                <div class="settings-desc">按中国地区习惯显示（年-月-日）</div>
+                            </div>
+                            <span class="tag tag-blue">zh-CN</span>
+                        </div>
+                        <div style="margin-top:20px;padding:14px;background:#f8f9ff;border-radius:8px;border-left:3px solid #667eea;color:#606266;font-size:13px;line-height:1.7;">
+                            默认界面语言为<strong>简体中文</strong>。设置会保存在本设备，重新打开 App 后仍然生效。
+                        </div>
+                    </div>
+                </div>
+
             </div><!-- end content-area -->
         </div><!-- end main-body -->
+
+        <!-- 手机底部导航 -->
+        <div class="mobile-nav" v-show="isLoggedIn">
+            <div class="mobile-nav-item" :class="{active: page === 'dashboard'}" @click="goPage('dashboard')">
+                <span class="icon">🏠</span>首页
+            </div>
+            <div class="mobile-nav-item" :class="{active: page === 'tools'}" @click="goPage('tools')">
+                <span class="icon">🔧</span>测评
+            </div>
+            <div class="mobile-nav-item" :class="{active: page === 'tasks'}" @click="goPage('tasks')">
+                <span class="icon">✅</span>任务
+            </div>
+            <div class="mobile-nav-item" :class="{active: page === 'reports'}" @click="goPage('reports')">
+                <span class="icon">📄</span>报告
+            </div>
+            <div class="mobile-nav-item" :class="{active: page === 'settings'}" @click="goPage('settings')">
+                <span class="icon">⚙️</span>设置
+            </div>
+        </div>
     </div><!-- end main system -->
 
     <!-- 新增/编辑用户弹窗 -->
@@ -615,6 +731,8 @@ if (typeof Vue === 'undefined') {
             const currentUser = ref({});
             const token = ref('');
             const page = ref('dashboard');
+            const sidebarOpen = ref(false);
+            const uiLocale = ref(localStorage.getItem('tas_ui_locale') || 'zh-CN');
 
             const stats = reactive({ toolCount: 0, projectCount: 0, taskCount: 0, completionRate: 0 });
             const tools = ref([]);
@@ -1029,12 +1147,22 @@ if (typeof Vue === 'undefined') {
                 if (!dateStr) return '-';
                 try {
                     var d = new Date(dateStr);
-                    return d.getFullYear() + '-' +
-                        String(d.getMonth()+1).padStart(2,'0') + '-' +
-                        String(d.getDate()).padStart(2,'0') + ' ' +
-                        String(d.getHours()).padStart(2,'0') + ':' +
-                        String(d.getMinutes()).padStart(2,'0');
+                    return d.toLocaleString(uiLocale.value === 'en' ? 'en-US' : 'zh-CN', {
+                        year: 'numeric', month: '2-digit', day: '2-digit',
+                        hour: '2-digit', minute: '2-digit', hour12: false
+                    });
                 } catch(e) { return dateStr; }
+            }
+
+            function goPage(name) {
+                page.value = name;
+                sidebarOpen.value = false;
+            }
+
+            function saveLocale() {
+                localStorage.setItem('tas_ui_locale', uiLocale.value);
+                document.documentElement.lang = uiLocale.value === 'en' ? 'en' : 'zh-CN';
+                alert(uiLocale.value === 'zh-CN' ? '已切换为简体中文界面' : 'Switched to English interface');
             }
 
             function getDefaultTools() {
@@ -1072,6 +1200,7 @@ if (typeof Vue === 'undefined') {
 
             // ===== 生命周期 =====
             onMounted(function() {
+                document.documentElement.lang = uiLocale.value === 'en' ? 'en' : 'zh-CN';
                 checkLogin();
                 
                 // 检查是否需要跳转到特定页面（从其他页面导航回来时）
@@ -1085,7 +1214,7 @@ if (typeof Vue === 'undefined') {
             // ===== 返回所有状态和方法给模板使用 =====
             return {
                 isLoggedIn, loggingIn, loginError, loginForm, currentUser,
-                token, page,
+                token, page, sidebarOpen, uiLocale,
                 stats, tools, projects, tasks, reports, users,
                 loadingTools, loadingProjects,
                 showProjectDialog, showTaskDialog, showUserDialog, editingUserId,
@@ -1095,7 +1224,8 @@ if (typeof Vue === 'undefined') {
                 openNewUserDialog, openCreateProject, createProject, openCreateTask, createTask, viewProject, deleteProject,
                 startTest, startTask, viewToolDetail, viewReport,
                 saveUser, editUser, deleteUser,
-                getTypeName, getStatusClass, getStatusText, formatDate
+                getTypeName, getStatusClass, getStatusText, formatDate,
+                goPage, saveLocale
             };
         }
     });

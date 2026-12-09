@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/libs/element-plus.css">
     <script src="/libs/vue.global.js"></script>
     <script src="/libs/element-plus.js"></script>
+    <script src="/libs/element-plus-zh-cn.js"></script>
     <script src="/libs/axios.min.js"></script>
     <script src="/libs/echarts.min.js"></script>
     <style>
@@ -799,7 +800,9 @@
                     getBarColor, formatDate, goBack
                 };
             }
-        }).use(ElementPlus).mount('#app');
+        }).use(ElementPlus, {
+            locale: (typeof ElementPlusLocaleZhCn !== 'undefined' ? ElementPlusLocaleZhCn : undefined)
+        }).mount('#app');
     </script>
 </body>
 </html>
